@@ -148,3 +148,38 @@ It successfully identified the configured PostgreSQL connection values, environm
 ### Conclusion
 
 The targeted search reduced unnecessary filesystem exploration while keeping the debugging result useful and based on real project evidence.
+
+## Attempt 4 — RabbitMQ Evaluation
+
+### Goal
+
+Test whether the agent can investigate a different type of problem instead of only handling the PostgreSQL scenario used during development.
+
+### Test
+
+Input:
+
+`RabbitMQ returns ACCESS_REFUSED when the worker service starts. Investigate the project and find the most likely configuration problem.`
+
+### Result
+
+The agent searched the real TaskForge project for RabbitMQ-related configuration and inspected files including:
+
+* `worker-service/src/main/resources/application.yaml`
+* `worker-service/src/main/java/com/taskforge/worker/messaging/RabbitTopologyConfig.java`
+* `api-service/src/main/resources/application.yaml`
+* `api-service/src/main/java/com/taskforge/api/messaging/RabbitTopologyConfig.java`
+
+It identified that both services default to the RabbitMQ username and password `taskforge`.
+
+The agent correctly explained that `ACCESS_REFUSED` most likely means the broker credentials or virtual-host permissions do not match the application configuration.
+
+It also noticed that the repository does not contain enough information to verify the actual RabbitMQ broker users and permissions.
+
+Instead of claiming a definite answer, it stated that this information could not be confirmed from the available project files.
+
+### Conclusion
+
+The agent successfully handled a second debugging scenario and used project-specific evidence rather than relying only on general knowledge.
+
+This test also showed that the agent can acknowledge when the available evidence is insufficient instead of inventing missing configuration.

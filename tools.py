@@ -134,3 +134,46 @@ def read_project_file(path: str) -> str:
         content += "\n\n[FILE TRUNCATED]"
 
     return content
+
+
+@tool
+def search_project_files(query: str) -> str:
+    """
+    Search for files inside the Spring Boot project by file name or path.
+
+    Use this tool to quickly locate configuration, source, test,
+    Docker, Maven, or migration files related to a problem.
+
+    Args:
+        query: Text to search for in file names and relative paths.
+    """
+
+    print(f"[TOOL] Searching project files for: {query}")
+
+    query = query.lower().strip()
+
+    if not query:
+        return "Search query cannot be empty."
+
+    matches = []
+
+    for item in PROJECT_ROOT.rglob("*"):
+        if is_blocked(item):
+            continue
+
+        if not item.is_file():
+            continue
+
+        relative = item.relative_to(PROJECT_ROOT)
+        relative_text = str(relative).lower()
+
+        if query in relative_text:
+            matches.append(str(relative))
+
+        if len(matches) >= 100:
+            break
+
+    if not matches:
+        return f"No files found matching: {query}"
+
+    return "\n".join(matches)

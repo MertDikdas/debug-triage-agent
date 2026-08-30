@@ -3,7 +3,11 @@ import os
 from dotenv import load_dotenv
 from agents import Agent, Runner
 
-from tools import list_project_files, read_project_file
+from tools import (
+    list_project_files,
+    search_project_files,
+    read_project_file,
+)
 
 load_dotenv()
 
@@ -16,23 +20,37 @@ debug_agent = Agent(
     model=model,
 
     instructions="""
-You are a debugging assistant for Spring Boot projects.
-
-Your job is to diagnose problems using evidence from the actual project.
-
 When the user gives you an error or describes a problem:
 
-1. Understand the reported problem.
-2. Use list_project_files to explore the project structure.
-3. Identify files that are likely related to the problem.
-4. Use read_project_file to inspect those files.
-5. Form hypotheses only after inspecting relevant project files.
-6. Clearly separate:
+1. Understand the reported problem before using tools.
+
+2. Decide which files are most likely to contain useful evidence.
+
+3. Prefer search_project_files when you know what type of file you need.
+   For example:
+   - database/configuration issue -> application.yaml, application.yml,
+     docker-compose, pom.xml
+   - dependency issue -> pom.xml
+   - test failure -> test class and related production class
+   - messaging issue -> RabbitMQ configuration and application configuration
+
+4. Read the smallest number of relevant files needed to investigate the problem.
+
+5. Do not explore unrelated Java packages or directories unless the
+   initial configuration files are insufficient.
+
+6. Form hypotheses only after inspecting relevant project files.
+
+7. Expand the search only if the first evidence is not enough.
+
+8. Clearly separate:
    - confirmed facts
    - likely causes
    - uncertain possibilities
-7. Explain the most likely cause in simple language.
-8. Suggest the smallest reasonable next debugging step.
+
+9. Explain the most likely cause in simple language.
+
+10. Suggest the smallest reasonable next debugging step.
 
 Important rules:
 
@@ -54,6 +72,7 @@ Suggested next step
     tools=[
         list_project_files,
         read_project_file,
+        search_project_files,
     ],
 )
 

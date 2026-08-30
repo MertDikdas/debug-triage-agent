@@ -101,3 +101,50 @@ For example, it inspected several Java directories and migration files even thou
 ### Next improvement
 
 Improve the agent instructions so it starts with the files most likely related to the reported problem and expands its search only when the initial evidence is not enough.
+
+## Attempt 3 — Targeted File Search
+
+### Problem
+
+The previous version completed the debugging task successfully, but it explored many unrelated directories and files before producing the result.
+
+For a PostgreSQL connection problem, it inspected Java packages, migration directories, tests, and other files even though the main connection configuration was available in the application configuration files.
+
+### Change
+
+Added a new read-only tool:
+
+* `search_project_files`
+
+This tool allows the agent to search the project for relevant file names and paths before reading files.
+
+I also changed the agent instructions so it should identify the type of evidence it needs first and inspect the smallest number of relevant files.
+
+### Test
+
+I ran the same PostgreSQL connection scenario again.
+
+### Result
+
+The agent searched specifically for:
+
+* application configuration
+* Docker Compose configuration
+* Maven files
+* Gradle files
+
+It then read:
+
+* `api-service/src/main/resources/application.yaml`
+* `worker-service/src/main/resources/application.yaml`
+* `api-service/pom.xml`
+* `worker-service/pom.xml`
+* root `pom.xml`
+
+The agent did not explore unrelated Java packages or migration directories.
+
+It successfully identified the configured PostgreSQL connection values, environment variable overrides, database dependencies, and the absence of a Docker Compose file.
+
+### Conclusion
+
+The targeted search reduced unnecessary filesystem exploration while keeping the debugging result useful and based on real project evidence.

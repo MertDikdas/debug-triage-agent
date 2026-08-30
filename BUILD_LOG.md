@@ -64,3 +64,40 @@ The terminal currently shows only the final debugging result. It does not visibl
 ### Next change
 
 Add visible tool-use logging so the screen recording clearly demonstrates that the agent is inspecting real project files.
+
+## Attempt 2 — Visible Tool Usage
+
+### Change
+
+Added console logging to the filesystem tools so I could see which directories and files the agent inspected during debugging.
+
+### Test
+
+I ran the same PostgreSQL debugging scenario again.
+
+### Result
+
+The agent successfully used the filesystem connection and visibly inspected the real TaskForge project.
+
+It read files including:
+
+* `api-service/src/main/resources/application.yaml`
+* `worker-service/src/main/resources/application.yaml`
+* Maven configuration files
+* database migration files
+
+The agent then used information from those files to identify the configured PostgreSQL URL, username, database name, environment variable overrides, and possible migration-related issues.
+
+### What improved
+
+The tool calls are now visible in the terminal, so it is clear that the agent is using the real project instead of answering only from general knowledge.
+
+### New issue noticed
+
+The agent explores more files and directories than necessary before producing an answer.
+
+For example, it inspected several Java directories and migration files even though the main PostgreSQL connection settings were already available in the two `application.yaml` files.
+
+### Next improvement
+
+Improve the agent instructions so it starts with the files most likely related to the reported problem and expands its search only when the initial evidence is not enough.

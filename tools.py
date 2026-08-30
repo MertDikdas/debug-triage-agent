@@ -68,6 +68,8 @@ def list_project_files(path: str = ".") -> str:
         path: Relative directory path inside the project.
     """
 
+    print(f"[TOOL] Listing directory: {path}")
+
     target = get_safe_path(path)
 
     if not target.exists():
@@ -106,6 +108,8 @@ def read_project_file(path: str) -> str:
     Args:
         path: Relative file path inside the project.
     """
+
+    print(f"[TOOL] Reading file: {path}")
 
     target = get_safe_path(path)
 
